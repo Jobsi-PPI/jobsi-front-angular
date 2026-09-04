@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Paleta de colores de Jobsi, tomada del diseño original en React + Tailwind */
+@theme {
+  --color-jobsi-blue: #1e3a8a;
+  --color-jobsi-blue-accent: #4468cf;
+  --color-jobsi-yellow: #ffb906;
+  --color-jobsi-yellow-dark: #e6c300;
+  --color-jobsi-bg-container: #eef0f5;
+  --color-jobsi-bg-card: #fbfdff;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}

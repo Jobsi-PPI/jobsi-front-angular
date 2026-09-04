@@ -1,0 +1,104 @@
+<div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" (click)="close()">
+  <div
+    class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-xl font-extrabold text-jobsi-blue">Crear nuevo Job</h2>
+      <button type="button" (click)="close()" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form class="flex flex-col gap-4">
+      <div>
+        <label class="flex items-center gap-1 text-sm font-semibold text-gray-700 mb-1">
+          Título
+          <span
+            class="w-4 h-4 rounded-full bg-gray-200 text-gray-500 text-[10px] flex items-center justify-center cursor-help"
+            title="Un título claro y corto describe mejor tu job"
+            >?</span
+          >
+        </label>
+        <input
+          type="text"
+          placeholder="Ej. Ayuda con taller de Cálculo II"
+          class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm"
+        />
+      </div>
+
+      <div>
+        <label class="flex items-center gap-1 text-sm font-semibold text-gray-700 mb-1">
+          Descripción
+          <span
+            class="w-4 h-4 rounded-full bg-gray-200 text-gray-500 text-[10px] flex items-center justify-center cursor-help"
+            title="Explica qué necesitas y cualquier detalle relevante"
+            >?</span
+          >
+        </label>
+        <textarea
+          rows="4"
+          placeholder="Describe con detalle lo que necesitas..."
+          class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm resize-none"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm font-semibold text-gray-700 mb-1 block">Pago</label>
+          <input
+            type="text"
+            placeholder="Ej. $30.000"
+            class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm"
+          />
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 mb-1 block">Tipo de pago</label>
+          <select class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
+            <option>Pago fijo</option>
+            <option>Por hora</option>
+            <option>A convenir</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm font-semibold text-gray-700 mb-1 block">Ubicación</label>
+          <select class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
+            <option>Campus principal</option>
+            <option>Virtual</option>
+            <option>A domicilio</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 mb-1 block">Categoría</label>
+          <select class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
+            <option>Tareas</option>
+            <option>Asesorías</option>
+            <option>Materiales</option>
+            <option>Servicios</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-2">
+        <button
+          type="button"
+          (click)="close()"
+          class="flex-1 border-2 border-jobsi-blue text-jobsi-blue font-semibold rounded-full py-2.5 hover:bg-jobsi-blue/5 transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="flex-1 bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold rounded-full py-2.5 border-2 border-black transition-colors"
+        >
+          Publicar Job
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

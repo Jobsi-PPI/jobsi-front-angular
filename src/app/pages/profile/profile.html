@@ -1,0 +1,67 @@
+<div class="min-h-screen flex flex-col bg-white">
+  <app-header />
+
+  <section class="flex-1">
+    <div class="max-w-3xl mx-auto px-4 py-12">
+      <!-- Avatar y nombre -->
+      <div class="flex flex-col items-center text-center mb-10">
+        <div
+          class="w-24 h-24 rounded-full bg-jobsi-blue text-white flex items-center justify-center text-4xl font-black mb-4 border-4 border-jobsi-yellow"
+        >
+          {{ user.nombre.charAt(0) }}
+        </div>
+        <h1 class="text-2xl font-extrabold text-jobsi-blue">{{ user.nombre }}</h1>
+        <p class="text-gray-500 text-sm">{{ user.correo }}</p>
+      </div>
+
+      <!-- Tarjetas de info -->
+      <div class="grid sm:grid-cols-2 gap-4 mb-8">
+        <div class="bg-jobsi-bg-container rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-jobsi-blue text-white flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="3.5" />
+              <path stroke-linecap="round" d="M5 20c1.5-3.5 4.5-5.5 7-5.5s5.5 2 7 5.5" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-gray-400">Nombre</p>
+            <p class="font-semibold text-gray-700">{{ user.nombre }}</p>
+          </div>
+        </div>
+
+        <div class="bg-jobsi-bg-container rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-jobsi-blue text-white flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-gray-400">Correo</p>
+            <p class="font-semibold text-gray-700">{{ user.correo }}</p>
+          </div>
+        </div>
+
+        <div class="bg-jobsi-bg-container rounded-2xl p-5 flex items-center gap-4 sm:col-span-2">
+          <div class="w-10 h-10 rounded-full bg-jobsi-blue text-white flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" d="M12 8v4l3 2" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-gray-400">Género</p>
+            <p class="font-semibold text-gray-700">{{ user.genero }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calificación -->
+      <div class="bg-jobsi-bg-card border-2 border-black rounded-2xl p-6 flex flex-col items-center gap-3">
+        <h3 class="font-bold text-jobsi-blue">Calificación promedio</h3>
+        <app-rating-stars [rating]="rating" [totalReviews]="totalReviews" />
+      </div>
+    </div>
+  </section>
+
+  <app-footer />
+</div>
