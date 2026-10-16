@@ -33,11 +33,13 @@
         <h2 class="text-2xl font-extrabold text-jobsi-blue mb-1 text-center">Inicia sesión</h2>
         <p class="text-sm text-gray-400 mb-6 text-center">Ingresa a tu cuenta de Jobsi</p>
 
-        <form class="flex flex-col gap-4" (submit)="$event.preventDefault(); onLoginSubmit()">
+        <form class="flex flex-col gap-4" (ngSubmit)="onLoginSubmit()">
           <div>
             <label class="text-sm font-semibold text-gray-700 mb-1 block">Correo</label>
             <input
               type="email"
+              name="email"
+              [ngModel]="email()" (ngModelChange)="email.set($event)"
               placeholder="tucorreo@universidad.edu.co"
               class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm"
             />
@@ -48,6 +50,8 @@
             <div class="relative">
               <input
                 [type]="showPassword() ? 'text' : 'password'"
+                name="password"
+                [ngModel]="password()" (ngModelChange)="password.set($event)"
                 placeholder="••••••••"
                 class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 pr-11 outline-none text-sm"
               />
@@ -79,9 +83,14 @@
             <a href="#" class="text-jobsi-blue font-medium hover:underline">¿Olvidaste tu contraseña?</a>
           </div>
 
+          @if (error()) {
+            <p class="text-sm text-red-600 text-center" role="alert">{{ error() }}</p>
+          }
+
           <button
             type="submit"
-            class="bg-jobsi-blue hover:bg-jobsi-blue/90 text-white font-bold py-3 rounded-full transition-colors mt-2"
+            [disabled]="loading()"
+            class="disabled:opacity-60 bg-jobsi-blue hover:bg-jobsi-blue/90 text-white font-bold py-3 rounded-full transition-colors mt-2"
           >
             Entrar
           </button>
@@ -98,38 +107,38 @@
         <h2 class="text-2xl font-extrabold text-jobsi-blue mb-1 text-center">Crea tu cuenta</h2>
         <p class="text-sm text-gray-400 mb-6 text-center">Únete a la comunidad Jobsi</p>
 
-        <form class="flex flex-col gap-4">
+        <form class="flex flex-col gap-4" (ngSubmit)="onRegisterSubmit()">
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Nombre</label>
-              <input type="text" placeholder="Andrés" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="text" name="nombre" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" placeholder="Andrés" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Apellidos</label>
-              <input type="text" placeholder="Correa" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="text" name="apellidos" [ngModel]="apellidos()" (ngModelChange)="apellidos.set($event)" placeholder="Correa Sánchez" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
           </div>
 
           <div>
             <label class="text-sm font-semibold text-gray-700 mb-1 block">Correo</label>
-            <input type="email" placeholder="tucorreo@universidad.edu.co" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+            <input type="email" name="email" [ngModel]="email()" (ngModelChange)="email.set($event)" placeholder="tucorreo@universidad.edu.co" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Cédula</label>
-              <input type="text" placeholder="1234567890" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="text" name="cedula" [ngModel]="cedula()" (ngModelChange)="cedula.set($event)" placeholder="1234567890" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Celular</label>
-              <input type="tel" placeholder="3000000000" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="tel" name="celular" [ngModel]="celular()" (ngModelChange)="celular.set($event)" placeholder="3000000000" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Sexo</label>
-              <select class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
+              <select name="sexo" [ngModel]="sexo()" (ngModelChange)="sexo.set($event)" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
                 <option>Femenino</option>
                 <option>Masculino</option>
                 <option>Prefiero no decirlo</option>
@@ -137,7 +146,7 @@
             </div>
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Fecha de nacimiento</label>
-              <input type="date" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="date" name="fechaNacimiento" [ngModel]="fechaNacimiento()" (ngModelChange)="fechaNacimiento.set($event)" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
           </div>
 
@@ -146,6 +155,8 @@
             <div class="relative">
               <input
                 [type]="showPassword() ? 'text' : 'password'"
+                name="password"
+                [ngModel]="password()" (ngModelChange)="password.set($event)"
                 placeholder="••••••••"
                 class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 pr-11 outline-none text-sm"
               />
@@ -174,6 +185,8 @@
             <div class="relative">
               <input
                 [type]="showConfirmPassword() ? 'text' : 'password'"
+                name="confirmPassword"
+                [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)"
                 placeholder="••••••••"
                 class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 pr-11 outline-none text-sm"
               />
@@ -197,9 +210,14 @@
             </div>
           </div>
 
+          @if (error()) {
+            <p class="text-sm text-red-600 text-center" role="alert">{{ error() }}</p>
+          }
+
           <button
             type="submit"
-            class="bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold py-3 rounded-full border-2 border-black transition-colors mt-2"
+            [disabled]="loading()"
+            class="disabled:opacity-60 bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold py-3 rounded-full border-2 border-black transition-colors mt-2"
           >
             Crear cuenta
           </button>

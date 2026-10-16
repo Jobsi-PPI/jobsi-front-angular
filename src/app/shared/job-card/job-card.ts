@@ -1,15 +1,8 @@
-import { Component, Input } from '@angular/core';
-
-export interface Job {
-  id: number;
-  titulo: string;
-  usuario: string;
-  descripcion: string;
-  pago: string;
-  ubicacion: string;
-  estado: 'Abierto' | 'En progreso' | 'Finalizado';
-  tiempo: string;
-}
+import { Component, Input, inject, signal } from '@angular/core';
+import { ESTADO_LABEL, Job } from '../../core/models/job.model';
+import { AuthService } from '../../core/services/auth.service';
+import { JobsService } from '../../core/services/jobs.service';
+import { formatPago, timeAgo } from '../../core/utils/format';
 
 @Component({
   selector: 'app-job-card',
@@ -18,5 +11,60 @@ export interface Job {
   styleUrl: './job-card.css',
 })
 export class JobCard {
+  private readonly jobsService = inject(JobsService);
+  private readonly auth = inject(AuthService);
+
   @Input({ required: true }) job!: Job;
+
+  private readonly hasApplied = signal(false);
+  protected readonly applying = signal(false);
+  protected readonly error = signal('');
+
+  protected get estadoLabel(): string {
+    return ESTADO_LABEL[this.job.estado] ?? this.job.estado;
+  }
+
+  protected get pago(): string {
+    return formatPago(this.job.pago);
+  }
+
+  protected get tiempo(): string {
+    return timeAgo(this.job.fechaPublicacion);
+  }
+
+  protected get isOwner(): boolean {
+    return this.job.solicitanteCorreo === this.auth.user()?.email;
+  }
+
+  protected get isDisabled(): boolean {
+    return this.isOwner || this.job.estado !== 'PENDIENTE' || this.alreadyApplied || this.applying();
+  }
+
+  private get alreadyApplied(): boolean {
+    return this.hasApplied() || this.job.yaPostulado === true;
+  }
+
+  protected get buttonText(): string {
+    if (this.isOwner) return 'No disponible';
+    if (this.job.estado !== 'PENDIENTE') return 'Cerrado';
+    if (this.alreadyApplied) return 'Ya postulado';
+    return 'Postularse';
+  }
+
+  protected apply(): void {
+    if (this.isDisabled) return;
+
+    this.applying.set(true);
+    this.error.set('');
+    this.jobsService.apply(this.job.id).subscribe({
+      next: () => {
+        this.hasApplied.set(true);
+        this.applying.set(false);
+      },
+      error: () => {
+        this.applying.set(false);
+        this.error.set('No se pudo enviar la postulación.');
+      },
+    });
+  }
 }

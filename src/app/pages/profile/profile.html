@@ -8,10 +8,10 @@
         <div
           class="w-24 h-24 rounded-full bg-jobsi-blue text-white flex items-center justify-center text-4xl font-black mb-4 border-4 border-jobsi-yellow"
         >
-          {{ user.nombre.charAt(0) }}
+          {{ user().nombre.charAt(0) }}
         </div>
-        <h1 class="text-2xl font-extrabold text-jobsi-blue">{{ user.nombre }}</h1>
-        <p class="text-gray-500 text-sm">{{ user.correo }}</p>
+        <h1 class="text-2xl font-extrabold text-jobsi-blue">{{ user().nombre }}</h1>
+        <p class="text-gray-500 text-sm">{{ user().correo }}</p>
       </div>
 
       <!-- Tarjetas de info -->
@@ -25,7 +25,7 @@
           </div>
           <div>
             <p class="text-xs text-gray-400">Nombre</p>
-            <p class="font-semibold text-gray-700">{{ user.nombre }}</p>
+            <p class="font-semibold text-gray-700">{{ user().nombre }}</p>
           </div>
         </div>
 
@@ -37,7 +37,7 @@
           </div>
           <div>
             <p class="text-xs text-gray-400">Correo</p>
-            <p class="font-semibold text-gray-700">{{ user.correo }}</p>
+            <p class="font-semibold text-gray-700">{{ user().correo }}</p>
           </div>
         </div>
 
@@ -50,7 +50,7 @@
           </div>
           <div>
             <p class="text-xs text-gray-400">Género</p>
-            <p class="font-semibold text-gray-700">{{ user.genero }}</p>
+            <p class="font-semibold text-gray-700">{{ user().genero }}</p>
           </div>
         </div>
       </div>
@@ -58,7 +58,7 @@
       <!-- Calificación -->
       <div class="bg-jobsi-bg-card border-2 border-black rounded-2xl p-6 flex flex-col items-center gap-3">
         <h3 class="font-bold text-jobsi-blue">Calificación promedio</h3>
-        <app-rating-stars [rating]="rating" [totalReviews]="totalReviews" />
+        <app-rating-stars [rating]="rating()" />
       </div>
     </div>
   </section>

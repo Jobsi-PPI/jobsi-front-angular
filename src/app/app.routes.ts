@@ -1,14 +1,30 @@
 import { Routes } from '@angular/router';
-import { Home } from './pages/home/home';
-import { Auth } from './pages/auth/auth';
-import { MyJobs } from './pages/my-jobs/my-jobs';
-import { Profile } from './pages/profile/profile';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '', component: Auth },
-  { path: 'auth', component: Auth },
-  { path: 'home', component: Home },
-  { path: 'my-jobs', component: MyJobs },
-  { path: 'profile', component: Profile },
-  { path: '**', redirectTo: '' },
+  { path: '', pathMatch: 'full', redirectTo: 'auth' },
+  {
+    path: 'auth',
+    title: 'Jobsi | Iniciar sesión',
+    loadComponent: () => import('./pages/auth/auth').then((m) => m.Auth),
+  },
+  {
+    path: 'home',
+    title: 'Jobsi | Explorar Jobs',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/home/home').then((m) => m.Home),
+  },
+  {
+    path: 'my-jobs',
+    title: 'Jobsi | Mis Jobs',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/my-jobs/my-jobs').then((m) => m.MyJobs),
+  },
+  {
+    path: 'profile',
+    title: 'Jobsi | Mi Perfil',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
+  },
+  { path: '**', redirectTo: 'auth' },
 ];

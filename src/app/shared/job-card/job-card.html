@@ -5,14 +5,14 @@
     <h3 class="font-bold text-lg text-jobsi-blue leading-snug">{{ job.titulo }}</h3>
     <span
       class="shrink-0 text-[11px] font-semibold px-2 py-1 rounded-full"
-      [class.bg-green-100]="job.estado === 'Abierto'"
-      [class.text-green-700]="job.estado === 'Abierto'"
-      [class.bg-yellow-100]="job.estado === 'En progreso'"
-      [class.text-yellow-700]="job.estado === 'En progreso'"
-      [class.bg-gray-200]="job.estado === 'Finalizado'"
-      [class.text-gray-600]="job.estado === 'Finalizado'"
+      [class.bg-green-100]="job.estado === 'PENDIENTE'"
+      [class.text-green-700]="job.estado === 'PENDIENTE'"
+      [class.bg-yellow-100]="job.estado === 'ASIGNADO'"
+      [class.text-yellow-700]="job.estado === 'ASIGNADO'"
+      [class.bg-gray-200]="job.estado === 'FINALIZADO'"
+      [class.text-gray-600]="job.estado === 'FINALIZADO'"
     >
-      {{ job.estado }}
+      {{ estadoLabel }}
     </span>
   </div>
 
@@ -21,13 +21,13 @@
       <circle cx="12" cy="8" r="3.5" />
       <path stroke-linecap="round" d="M5 20c1.5-3.5 4.5-5.5 7-5.5s5.5 2 7 5.5" />
     </svg>
-    {{ job.usuario }}
+    {{ job.solicitanteCorreo }}
   </div>
 
   <p class="text-sm text-gray-600 line-clamp-3">{{ job.descripcion }}</p>
 
   <div class="flex items-center justify-between text-sm">
-    <span class="font-bold text-jobsi-blue">{{ job.pago }}</span>
+    <span class="font-bold text-jobsi-blue">{{ pago }}</span>
     <span class="flex items-center gap-1 text-gray-500">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M17.66 17.66A8 8 0 105.34 5.34a8 8 0 0012.32 12.32z" />
@@ -38,12 +38,17 @@
   </div>
 
   <div class="flex items-center justify-between pt-2 border-t border-gray-200">
-    <span class="text-xs text-gray-400">{{ job.tiempo }}</span>
+    <span class="text-xs text-gray-400">{{ tiempo }}</span>
     <button
       type="button"
-      class="bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold text-sm px-4 py-1.5 rounded-full border-2 border-black transition-colors"
+      (click)="apply()"
+      [disabled]="isDisabled"
+      class="bg-jobsi-yellow hover:bg-jobsi-yellow-dark disabled:opacity-60 disabled:cursor-not-allowed text-jobsi-blue font-bold text-sm px-4 py-1.5 rounded-full border-2 border-black transition-colors"
     >
-      Postularse
+      {{ buttonText }}
     </button>
   </div>
+  @if (error()) {
+    <p class="text-xs text-red-600" role="alert">{{ error() }}</p>
+  }
 </article>

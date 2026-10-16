@@ -8,7 +8,7 @@ import { Component, Input } from '@angular/core';
 })
 export class RatingStars {
   @Input() rating = 4.5;
-  @Input() totalReviews = 12;
+  @Input() totalReviews: number | null = null;
 
   protected readonly stars = [1, 2, 3, 4, 5];
 

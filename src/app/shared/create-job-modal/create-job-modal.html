@@ -12,7 +12,7 @@
       </button>
     </div>
 
-    <form class="flex flex-col gap-4">
+    <form class="flex flex-col gap-4" (ngSubmit)="submit()">
       <div>
         <label class="flex items-center gap-1 text-sm font-semibold text-gray-700 mb-1">
           Título
@@ -24,6 +24,8 @@
         </label>
         <input
           type="text"
+          name="titulo"
+          [ngModel]="titulo()" (ngModelChange)="titulo.set($event)"
           placeholder="Ej. Ayuda con taller de Cálculo II"
           class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm"
         />
@@ -40,6 +42,8 @@
         </label>
         <textarea
           rows="4"
+          name="descripcion"
+          [ngModel]="descripcion()" (ngModelChange)="descripcion.set($event)"
           placeholder="Describe con detalle lo que necesitas..."
           class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm resize-none"
         ></textarea>
@@ -49,17 +53,20 @@
         <div>
           <label class="text-sm font-semibold text-gray-700 mb-1 block">Pago</label>
           <input
-            type="text"
-            placeholder="Ej. $30.000"
+            type="number"
+            min="0"
+            name="pago"
+            [ngModel]="pago()" (ngModelChange)="pago.set($event)"
+            placeholder="Ej. 30000"
             class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm"
           />
         </div>
         <div>
           <label class="text-sm font-semibold text-gray-700 mb-1 block">Tipo de pago</label>
-          <select class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
-            <option>Pago fijo</option>
-            <option>Por hora</option>
-            <option>A convenir</option>
+          <select name="tipoPago" [ngModel]="tipoPago()" (ngModelChange)="tipoPago.set($event)" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
+            @for (o of tiposPago; track o) {
+              <option [value]="o">{{ o }}</option>
+            }
           </select>
         </div>
       </div>
@@ -67,22 +74,26 @@
       <div class="grid grid-cols-2 gap-4">
         <div>
           <label class="text-sm font-semibold text-gray-700 mb-1 block">Ubicación</label>
-          <select class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
-            <option>Campus principal</option>
-            <option>Virtual</option>
-            <option>A domicilio</option>
+          <select name="ubicacion" [ngModel]="ubicacion()" (ngModelChange)="ubicacion.set($event)" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
+            <option value="">Selecciona una ubicación</option>
+            @for (o of ubicaciones; track o) {
+              <option [value]="o">{{ o }}</option>
+            }
           </select>
         </div>
         <div>
           <label class="text-sm font-semibold text-gray-700 mb-1 block">Categoría</label>
-          <select class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
-            <option>Tareas</option>
-            <option>Asesorías</option>
-            <option>Materiales</option>
-            <option>Servicios</option>
+          <select name="categoria" [ngModel]="categoria()" (ngModelChange)="categoria.set($event)" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm bg-white">
+            @for (o of categorias; track o) {
+              <option [value]="o">{{ o }}</option>
+            }
           </select>
         </div>
       </div>
+
+      @if (error()) {
+        <p class="text-sm text-red-600" role="alert">{{ error() }}</p>
+      }
 
       <div class="flex gap-3 mt-2">
         <button
@@ -94,7 +105,8 @@
         </button>
         <button
           type="submit"
-          class="flex-1 bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold rounded-full py-2.5 border-2 border-black transition-colors"
+          [disabled]="submitting()"
+          class="flex-1 disabled:opacity-60 bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold rounded-full py-2.5 border-2 border-black transition-colors"
         >
           Publicar Job
         </button>

@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -8,6 +9,8 @@ import { RouterLink } from '@angular/router';
   styleUrl: './header.css',
 })
 export class Header {
+  private readonly auth = inject(AuthService);
+
   protected readonly isFilterOpen = signal(false);
   protected readonly isDrawerOpen = signal(false);
 
@@ -26,6 +29,11 @@ export class Header {
 
   toggleDrawer(): void {
     this.isDrawerOpen.update((v) => !v);
+  }
+
+  logout(): void {
+    this.closeDrawer();
+    this.auth.logout();
   }
 
   closeDrawer(): void {

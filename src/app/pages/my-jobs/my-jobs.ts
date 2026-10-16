@@ -1,65 +1,70 @@
-import { Component, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Header } from '../../shared/header/header';
 import { Footer } from '../../shared/footer/footer';
-
-interface PublishedJob {
-  id: number;
-  titulo: string;
-  descripcion: string;
-  pago: string;
-  ubicacion: string;
-  estado: 'Abierto' | 'En progreso' | 'Finalizado';
-}
-
-interface AppliedJob {
-  id: number;
-  titulo: string;
-  descripcion: string;
-  pago: string;
-  ubicacion: string;
-  solicitadoPor: string;
-  tiempoLimite: string;
-}
+import { ESTADO_LABEL, Job } from '../../core/models/job.model';
+import { JobsService } from '../../core/services/jobs.service';
+import { formatPago } from '../../core/utils/format';
 
 @Component({
   selector: 'app-my-jobs',
-  imports: [Header, Footer],
+  imports: [Header, Footer, DatePipe],
   templateUrl: './my-jobs.html',
   styleUrl: './my-jobs.css',
 })
-export class MyJobs {
+export class MyJobs implements OnInit {
+  private readonly jobsService = inject(JobsService);
+
   protected readonly activeTab = signal<'publicados' | 'postulados'>('publicados');
 
-  protected readonly publishedJobs: PublishedJob[] = [
-    {
-      id: 1,
-      titulo: 'Ayuda con taller de Cálculo II',
-      descripcion: 'Necesito ayuda resolviendo un taller de límites y derivadas.',
-      pago: '$30.000',
-      ubicacion: 'Campus principal',
-      estado: 'Abierto',
-    },
-    {
-      id: 2,
-      titulo: 'Impresión y anillado de trabajo final',
-      descripcion: 'Imprimir y anillar 3 copias de un documento de 80 páginas.',
-      pago: '$15.000',
-      ubicacion: 'A domicilio',
-      estado: 'En progreso',
-    },
-  ];
+  protected readonly publishedJobs = signal<Job[]>([]);
+  protected readonly appliedJobs = signal<Job[]>([]);
+  protected readonly loadingPublished = signal(true);
+  protected readonly loadingApplied = signal(true);
+  protected readonly error = signal('');
 
-  protected readonly appliedJobs: AppliedJob[] = [
-    {
-      id: 3,
-      titulo: 'Asesoría en Bases de Datos',
-      descripcion: 'Explicar normalización y ayudar a modelar un diagrama ER.',
-      pago: '$25.000/hora',
-      ubicacion: 'Virtual',
-      solicitadoPor: 'Julián Torres',
-      tiempoLimite: '2 días restantes',
-    },
-  ];
+  protected readonly estadoLabel = ESTADO_LABEL;
+  protected readonly formatPago = formatPago;
+
+  ngOnInit(): void {
+    this.jobsService.getPosted().subscribe({
+      next: (jobs) => {
+        this.publishedJobs.set(jobs);
+        this.loadingPublished.set(false);
+      },
+      error: () => {
+        this.error.set('No se pudieron cargar tus jobs.');
+        this.loadingPublished.set(false);
+      },
+    });
+
+    this.jobsService.getWorked().subscribe({
+      next: (jobs) => {
+        this.appliedJobs.set(jobs);
+        this.loadingApplied.set(false);
+      },
+      error: () => {
+        this.error.set('No se pudieron cargar tus jobs.');
+        this.loadingApplied.set(false);
+      },
+    });
+  }
+
+  deleteJob(jobId: number): void {
+    this.error.set('');
+    this.jobsService.delete(jobId).subscribe({
+      next: () => this.publishedJobs.update((jobs) => jobs.filter((j) => j.id !== jobId)),
+      error: () => this.error.set('No se pudo eliminar el job.'),
+    });
+  }
+
+  abandonJob(jobId: number): void {
+    this.error.set('');
+    this.jobsService.abandon(jobId).subscribe({
+      next: () => this.appliedJobs.update((jobs) => jobs.filter((j) => j.id !== jobId)),
+      error: () => this.error.set('No se pudo abandonar el job.'),
+    });
+  }
 
   showPublished(): void {
     this.activeTab.set('publicados');
