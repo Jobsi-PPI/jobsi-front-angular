@@ -21,6 +21,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/my-jobs/my-jobs').then((m) => m.MyJobs),
   },
   {
+    path: 'applications',
+    title: 'Jobsi | Postulaciones recibidas',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/applications/applications').then((m) => m.Applications),
+  },
+  {
     path: 'profile',
     title: 'Jobsi | Mi Perfil',
     canActivate: [authGuard],

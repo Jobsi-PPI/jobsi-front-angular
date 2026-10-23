@@ -1,0 +1,79 @@
+<div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" (click)="close()">
+  <div
+    class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex items-start justify-between mb-5">
+      <div>
+        <h2 class="text-xl font-extrabold text-jobsi-blue">Finalizar y calificar</h2>
+        <p class="text-sm text-gray-500 mt-1">{{ job.titulo }}</p>
+      </div>
+      <button type="button" (click)="close()" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form class="flex flex-col gap-4" (ngSubmit)="submit()">
+      @for (categoria of categorias; track categoria) {
+        <div>
+          <p class="font-semibold text-gray-700 mb-1 text-sm">{{ categoria }}</p>
+          <div class="flex gap-1">
+            @for (star of stars; track star) {
+              <button
+                type="button"
+                (click)="setScore(categoria, star)"
+                (mouseenter)="setHover(categoria, star)"
+                (mouseleave)="setHover(categoria, 0)"
+                [attr.aria-label]="star + ' estrellas en ' + categoria"
+                class="text-3xl leading-none transition-transform hover:scale-110 focus:outline-none"
+                [class.text-jobsi-yellow]="isActive(categoria, star)"
+                [class.text-gray-300]="!isActive(categoria, star)"
+              >
+                ★
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div>
+        <label class="font-semibold text-gray-700 block mb-1 text-sm">
+          Comentario <span class="text-gray-400 font-normal">(opcional)</span>
+        </label>
+        <textarea
+          rows="3"
+          maxlength="300"
+          name="comentario"
+          [ngModel]="comentario()"
+          (ngModelChange)="comentario.set($event)"
+          placeholder="Cuéntanos cómo fue tu experiencia..."
+          class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm resize-none"
+        ></textarea>
+        <p class="text-xs text-gray-400 text-right mt-1">{{ comentario().length }}/300</p>
+      </div>
+
+      @if (error()) {
+        <p class="text-sm text-red-600" role="alert">{{ error() }}</p>
+      }
+
+      <div class="flex gap-3 mt-1">
+        <button
+          type="button"
+          (click)="close()"
+          class="flex-1 border-2 border-jobsi-blue text-jobsi-blue font-semibold rounded-full py-2.5 hover:bg-jobsi-blue/5 transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          [disabled]="submitting()"
+          class="flex-1 disabled:opacity-60 bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold rounded-full py-2.5 border-2 border-black transition-colors"
+        >
+          Finalizar Job
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -77,7 +77,7 @@
                     Eliminar
                     </button>
                     @if (job.estado === 'ASIGNADO') {
-                    <button type="button" class="flex-1 bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold text-sm rounded-full py-2 border-2 border-black transition-colors">
+                    <button type="button" (click)="jobToRate.set(job)" class="flex-1 bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue font-bold text-sm rounded-full py-2 border-2 border-black transition-colors">
                         Finalizar Job
                     </button>
                     }
@@ -145,3 +145,7 @@
 
 <app-footer />
 </div>
+
+@if (jobToRate(); as job) {
+  <app-rate-job-modal [job]="job" (closed)="jobToRate.set(null)" (finalized)="onFinalized($event)" />
+}

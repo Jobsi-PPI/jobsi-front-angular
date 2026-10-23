@@ -5,10 +5,11 @@ import { Footer } from '../../shared/footer/footer';
 import { ESTADO_LABEL, Job } from '../../core/models/job.model';
 import { JobsService } from '../../core/services/jobs.service';
 import { formatPago } from '../../core/utils/format';
+import { RateJobModal } from '../../shared/rate-job-modal/rate-job-modal';
 
 @Component({
   selector: 'app-my-jobs',
-  imports: [Header, Footer, DatePipe],
+  imports: [Header, Footer, DatePipe, RateJobModal],
   templateUrl: './my-jobs.html',
   styleUrl: './my-jobs.css',
 })
@@ -22,6 +23,8 @@ export class MyJobs implements OnInit {
   protected readonly loadingPublished = signal(true);
   protected readonly loadingApplied = signal(true);
   protected readonly error = signal('');
+
+  protected readonly jobToRate = signal<Job | null>(null);
 
   protected readonly estadoLabel = ESTADO_LABEL;
   protected readonly formatPago = formatPago;
@@ -64,6 +67,13 @@ export class MyJobs implements OnInit {
       next: () => this.appliedJobs.update((jobs) => jobs.filter((j) => j.id !== jobId)),
       error: () => this.error.set('No se pudo abandonar el job.'),
     });
+  }
+
+  onFinalized(jobId: number): void {
+    this.publishedJobs.update((jobs) =>
+      jobs.map((j) => (j.id === jobId ? { ...j, estado: 'FINALIZADO' } : j)),
+    );
+    this.jobToRate.set(null);
   }
 
   showPublished(): void {

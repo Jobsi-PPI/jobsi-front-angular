@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { RatingScore } from '../models/application.model';
 import { CreateJobRequest, Job } from '../models/job.model';
 
 @Injectable({ providedIn: 'root' })
@@ -39,5 +40,10 @@ export class JobsService {
 
   abandon(jobId: number): Observable<unknown> {
     return this.http.patch(`${this.api}/jobs/abandon/${jobId}`, null);
+  }
+
+  /** Finaliza un job asignado y califica al estudiante que lo realizó. */
+  finalize(jobId: number, puntuaciones: RatingScore[], comentario: string): Observable<unknown> {
+    return this.http.patch(`${this.api}/jobs/finalize/${jobId}`, { puntuaciones, comentario });
   }
 }

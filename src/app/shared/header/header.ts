@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ApplicationsService } from '../../core/services/applications.service';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -8,8 +9,11 @@ import { AuthService } from '../../core/services/auth.service';
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
-export class Header {
+export class Header implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly applications = inject(ApplicationsService);
+
+  protected readonly pendingCount = this.applications.pendingCount;
 
   protected readonly isFilterOpen = signal(false);
   protected readonly isDrawerOpen = signal(false);
@@ -22,6 +26,10 @@ export class Header {
     'Traducciones',
     'Diseño',
   ];
+
+  ngOnInit(): void {
+    this.applications.refreshCount();
+  }
 
   toggleFilter(): void {
     this.isFilterOpen.update((v) => !v);

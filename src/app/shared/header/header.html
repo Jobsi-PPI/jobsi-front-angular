@@ -42,10 +42,12 @@
       <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
       </svg>
-      <span
-        class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-jobsi-yellow text-jobsi-blue text-[10px] font-bold flex items-center justify-center"
-        >3</span
-      >
+      @if (pendingCount() > 0) {
+        <span
+          class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-jobsi-yellow text-jobsi-blue text-[10px] font-bold flex items-center justify-center"
+          >{{ pendingCount() }}</span
+        >
+      }
     </button>
   </div>
 
@@ -98,12 +100,18 @@
       </svg>
       Ver mis Jobs
     </a>
-    <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-jobsi-blue/5 font-medium cursor-pointer">
+    <a
+      routerLink="/applications"
+      (click)="closeDrawer()"
+      class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-jobsi-blue/5 font-medium"
+    >
       <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-jobsi-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
       </svg>
-      Notificaciones
-      <span class="ml-auto bg-jobsi-yellow text-jobsi-blue text-xs font-bold rounded-full px-2 py-0.5">3</span>
+      Postulaciones recibidas
+      @if (pendingCount() > 0) {
+        <span class="ml-auto bg-jobsi-yellow text-jobsi-blue text-xs font-bold rounded-full px-2 py-0.5">{{ pendingCount() }}</span>
+      }
     </a>
     <a
       routerLink="/profile"
