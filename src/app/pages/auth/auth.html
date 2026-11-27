@@ -80,7 +80,7 @@
               <input type="checkbox" class="rounded border-gray-300 text-jobsi-blue focus:ring-jobsi-blue" />
               Recordarme
             </label>
-            <a href="#" class="text-jobsi-blue font-medium hover:underline">¿Olvidaste tu contraseña?</a>
+            <a [href]="forgotUrl" target="_blank" rel="noopener" class="text-jobsi-blue font-medium hover:underline">¿Olvidaste tu contraseña?</a>
           </div>
 
           @if (error()) {
@@ -111,7 +111,7 @@
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Nombre</label>
-              <input type="text" name="nombre" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" placeholder="Andrés" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="text" name="nombre" maxlength="50" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" placeholder="Andrés" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Apellidos</label>
@@ -127,11 +127,11 @@
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Cédula</label>
-              <input type="text" name="cedula" [ngModel]="cedula()" (ngModelChange)="cedula.set($event)" placeholder="1234567890" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="text" name="cedula" maxlength="15" inputmode="numeric" [ngModel]="cedula()" (ngModelChange)="cedula.set($event)" placeholder="1234567890" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Celular</label>
-              <input type="tel" name="celular" [ngModel]="celular()" (ngModelChange)="celular.set($event)" placeholder="3000000000" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="tel" name="celular" maxlength="10" inputmode="numeric" [ngModel]="celular()" (ngModelChange)="celular.set($event)" placeholder="3000000000" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
           </div>
 
@@ -146,7 +146,7 @@
             </div>
             <div>
               <label class="text-sm font-semibold text-gray-700 mb-1 block">Fecha de nacimiento</label>
-              <input type="date" name="fechaNacimiento" [ngModel]="fechaNacimiento()" (ngModelChange)="fechaNacimiento.set($event)" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
+              <input type="date" name="fechaNacimiento" [max]="maxDate" [ngModel]="fechaNacimiento()" (ngModelChange)="fechaNacimiento.set($event)" class="w-full border-2 border-gray-200 focus:border-jobsi-blue rounded-xl px-4 py-2.5 outline-none text-sm" />
             </div>
           </div>
 
@@ -179,6 +179,16 @@
               </button>
             </div>
           </div>
+
+          @if (password()) {
+            <ul class="-mt-2 grid grid-cols-1 gap-0.5 text-xs">
+              @for (r of requisitos(); track r.texto) {
+                <li [class]="r.cumple ? 'text-green-600' : 'text-gray-400'">
+                  {{ r.cumple ? '✓' : '○' }} {{ r.texto }}
+                </li>
+              }
+            </ul>
+          }
 
           <div>
             <label class="text-sm font-semibold text-gray-700 mb-1 block">Confirmar contraseña</label>

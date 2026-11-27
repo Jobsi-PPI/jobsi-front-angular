@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Header } from '../../shared/header/header';
 import { Footer } from '../../shared/footer/footer';
 import { JobCard } from '../../shared/job-card/job-card';
@@ -9,7 +10,7 @@ import { JobsService } from '../../core/services/jobs.service';
 
 @Component({
   selector: 'app-home',
-  imports: [Header, Footer, JobCard, CreateJobModal],
+  imports: [Header, Footer, JobCard, CreateJobModal, FormsModule],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -22,13 +23,62 @@ export class Home implements OnInit {
   protected readonly error = signal('');
   private readonly allJobs = signal<Job[]>([]);
 
-  /** Más recientes primero, como en el front de React. */
-  protected readonly jobs = computed(() =>
-    [...this.allJobs()].sort(
-      (a, b) =>
-        new Date(b.fechaPublicacion ?? 0).getTime() - new Date(a.fechaPublicacion ?? 0).getTime(),
-    ),
+  // Filtros
+  protected readonly search = signal('');
+  protected readonly categoria = signal('');
+  protected readonly ubicacion = signal('');
+  protected readonly tipoPago = signal('');
+  protected readonly pagoMin = signal<number | null>(null);
+  protected readonly pagoMax = signal<number | null>(null);
+  protected readonly orden = signal<'recientes' | 'mejor-pagados'>('recientes');
+
+  private static distinct(values: (string | undefined)[]): string[] {
+    return [...new Set(values.filter((v): v is string => !!v))].sort();
+  }
+  protected readonly categorias = computed(() => Home.distinct(this.allJobs().map((j) => j.categoria)));
+  protected readonly ubicaciones = computed(() => Home.distinct(this.allJobs().map((j) => j.ubicacion)));
+  protected readonly tiposPago = computed(() => Home.distinct(this.allJobs().map((j) => j.tipoPago)));
+
+  protected readonly hasFilters = computed(
+    () =>
+      !!(this.search().trim() || this.categoria() || this.ubicacion() || this.tipoPago()) ||
+      this.pagoMin() !== null ||
+      this.pagoMax() !== null,
   );
+
+  /** Jobs filtrados; por defecto los más recientes primero, como en React. */
+  protected readonly jobs = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    const min = this.pagoMin();
+    const max = this.pagoMax();
+    const list = this.allJobs().filter(
+      (j) =>
+        (!q || j.titulo.toLowerCase().includes(q) || j.descripcion?.toLowerCase().includes(q)) &&
+        (!this.categoria() || j.categoria === this.categoria()) &&
+        (!this.ubicacion() || j.ubicacion === this.ubicacion()) &&
+        (!this.tipoPago() || j.tipoPago === this.tipoPago()) &&
+        (min === null || j.pago >= min) &&
+        (max === null || j.pago <= max),
+    );
+    const fecha = (j: Job) => new Date(j.fechaPublicacion ?? 0).getTime();
+    return list.sort((x, y) =>
+      this.orden() === 'mejor-pagados' ? y.pago - x.pago : fecha(y) - fecha(x),
+    );
+  });
+
+  protected readonly pagoInvalido = computed(
+    () => this.pagoMin() !== null && this.pagoMax() !== null && this.pagoMin()! > this.pagoMax()!,
+  );
+
+  clearFilters(): void {
+    this.search.set('');
+    this.categoria.set('');
+    this.ubicacion.set('');
+    this.tipoPago.set('');
+    this.pagoMin.set(null);
+    this.pagoMax.set(null);
+    this.orden.set('recientes');
+  }
 
   protected readonly userName = computed(() => this.auth.user()?.nombre ?? 'Usuario');
 

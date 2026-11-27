@@ -1,0 +1,46 @@
+@if (confirm.options(); as o) {
+  <div
+    class="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4"
+    (click)="confirm.resolve(false)"
+  >
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center"
+      (click)="$event.stopPropagation()"
+    >
+      <div
+        class="w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center"
+        [class]="o.danger ? 'bg-red-100 text-red-600' : 'bg-jobsi-yellow/30 text-jobsi-blue'"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
+        </svg>
+      </div>
+      <h2 id="confirm-title" class="text-lg font-extrabold text-jobsi-blue mb-1">{{ o.title }}</h2>
+      <p class="text-sm text-gray-500 mb-6">{{ o.message }}</p>
+      <div class="flex gap-3">
+        <button
+          type="button"
+          (click)="confirm.resolve(false)"
+          class="flex-1 border-2 border-jobsi-blue text-jobsi-blue font-semibold rounded-full py-2.5 hover:bg-jobsi-blue/5 transition-colors"
+        >
+          {{ o.cancelText ?? 'Cancelar' }}
+        </button>
+        <button
+          type="button"
+          (click)="confirm.resolve(true)"
+          class="flex-1 font-bold rounded-full py-2.5 transition-colors"
+          [class]="
+            o.danger
+              ? 'bg-red-600 hover:bg-red-700 text-white'
+              : 'bg-jobsi-yellow hover:bg-jobsi-yellow-dark text-jobsi-blue border-2 border-black'
+          "
+        >
+          {{ o.confirmText ?? 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

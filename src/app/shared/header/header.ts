@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApplicationsService } from '../../core/services/applications.service';
+import { ConfirmService } from '../../core/services/confirm.service';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -11,6 +12,7 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class Header implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly confirm = inject(ConfirmService);
   private readonly applications = inject(ApplicationsService);
 
   protected readonly pendingCount = this.applications.pendingCount;
@@ -39,9 +41,15 @@ export class Header implements OnInit {
     this.isDrawerOpen.update((v) => !v);
   }
 
-  logout(): void {
+  async logout(): Promise<void> {
     this.closeDrawer();
-    this.auth.logout();
+    const ok = await this.confirm.ask({
+      title: '¿Cerrar sesión?',
+      message: 'Tendrás que iniciar sesión de nuevo para volver a entrar.',
+      confirmText: 'Cerrar sesión',
+      danger: true,
+    });
+    if (ok) this.auth.logout();
   }
 
   closeDrawer(): void {

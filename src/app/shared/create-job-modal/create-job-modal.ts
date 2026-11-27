@@ -2,6 +2,7 @@ import { Component, EventEmitter, Output, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Job } from '../../core/models/job.model';
 import { JobsService } from '../../core/services/jobs.service';
+import { REGLAS, apiMessage, validarJob } from '../../core/utils/validators';
 
 @Component({
   selector: 'app-create-job-modal',
@@ -26,6 +27,8 @@ export class CreateJobModal {
   protected readonly ubicacion = signal('');
   protected readonly categoria = signal('ASESORIAS');
 
+  protected readonly reglas = REGLAS;
+
   protected readonly submitting = signal(false);
   protected readonly error = signal('');
 
@@ -34,8 +37,14 @@ export class CreateJobModal {
   }
 
   submit(): void {
-    if (!this.titulo().trim() || !this.descripcion().trim() || !this.pago() || !this.ubicacion()) {
-      this.error.set('Completa todos los campos para publicar el Job.');
+    const invalido = validarJob({
+      titulo: this.titulo(),
+      descripcion: this.descripcion(),
+      pago: this.pago(),
+      ubicacion: this.ubicacion(),
+    });
+    if (invalido) {
+      this.error.set(invalido);
       return;
     }
 
@@ -52,9 +61,9 @@ export class CreateJobModal {
       })
       .subscribe({
         next: (job) => this.created.emit(job),
-        error: () => {
+        error: (err) => {
           this.submitting.set(false);
-          this.error.set('Error publicando el Job. Intenta nuevamente.');
+          this.error.set(apiMessage(err, 'Error publicando el Job. Intenta nuevamente.'));
         },
       });
   }

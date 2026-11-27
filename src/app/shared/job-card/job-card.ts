@@ -1,4 +1,5 @@
 import { Component, Input, inject, signal } from '@angular/core';
+import { ConfirmService } from '../../core/services/confirm.service';
 import { ESTADO_LABEL, Job } from '../../core/models/job.model';
 import { AuthService } from '../../core/services/auth.service';
 import { JobsService } from '../../core/services/jobs.service';
@@ -13,6 +14,7 @@ import { formatPago, timeAgo } from '../../core/utils/format';
 export class JobCard {
   private readonly jobsService = inject(JobsService);
   private readonly auth = inject(AuthService);
+  private readonly confirm = inject(ConfirmService);
 
   @Input({ required: true }) job!: Job;
 
@@ -51,8 +53,14 @@ export class JobCard {
     return 'Postularse';
   }
 
-  protected apply(): void {
+  protected async apply(): Promise<void> {
     if (this.isDisabled) return;
+    const ok = await this.confirm.ask({
+      title: '¿Postularte a este Job?',
+      message: `Enviarás tu postulación a "${this.job.titulo}".`,
+      confirmText: 'Postularme',
+    });
+    if (!ok) return;
 
     this.applying.set(true);
     this.error.set('');

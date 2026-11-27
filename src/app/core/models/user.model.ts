@@ -26,6 +26,7 @@ export interface RegisterRequest {
 export interface UserProfile {
   nombre: string;
   correo: string;
-  genero: string;
+  genero?: string;
+  telefono?: string;
   valoracionPromedio?: number;
 }

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { ConfirmService } from '../../core/services/confirm.service';
 import { Header } from '../../shared/header/header';
 import { Footer } from '../../shared/footer/footer';
 import { ESTADO_LABEL, Job } from '../../core/models/job.model';
@@ -15,6 +16,7 @@ import { RateJobModal } from '../../shared/rate-job-modal/rate-job-modal';
 })
 export class MyJobs implements OnInit {
   private readonly jobsService = inject(JobsService);
+  private readonly confirm = inject(ConfirmService);
 
   protected readonly activeTab = signal<'publicados' | 'postulados'>('publicados');
 
@@ -53,7 +55,14 @@ export class MyJobs implements OnInit {
     });
   }
 
-  deleteJob(jobId: number): void {
+  async deleteJob(jobId: number): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: '¿Eliminar este Job?',
+      message: 'Se eliminará tu publicación y sus postulaciones. Esta acción no se puede deshacer.',
+      confirmText: 'Eliminar',
+      danger: true,
+    });
+    if (!ok) return;
     this.error.set('');
     this.jobsService.delete(jobId).subscribe({
       next: () => this.publishedJobs.update((jobs) => jobs.filter((j) => j.id !== jobId)),
@@ -61,7 +70,14 @@ export class MyJobs implements OnInit {
     });
   }
 
-  abandonJob(jobId: number): void {
+  async abandonJob(jobId: number): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: '¿Abandonar este Job?',
+      message: 'Dejarás de ser el responsable de este trabajo y volverá a estar disponible.',
+      confirmText: 'Abandonar',
+      danger: true,
+    });
+    if (!ok) return;
     this.error.set('');
     this.jobsService.abandon(jobId).subscribe({
       next: () => this.appliedJobs.update((jobs) => jobs.filter((j) => j.id !== jobId)),

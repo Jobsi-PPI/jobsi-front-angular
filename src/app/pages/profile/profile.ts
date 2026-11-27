@@ -25,7 +25,7 @@ export class Profile implements OnInit {
     return {
       nombre: perfil?.nombre ?? session?.nombre ?? '',
       correo: perfil?.correo ?? session?.email ?? '',
-      genero: perfil?.genero ?? session?.genero ?? 'No especificado',
+      telefono: perfil?.telefono ?? 'No registrado',
     };
   });
 

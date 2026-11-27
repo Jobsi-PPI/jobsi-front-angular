@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { REGLAS, apiMessage, requisitosClave, validarRegistro } from '../../core/utils/validators';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-auth',
@@ -33,6 +35,15 @@ export class Auth {
   protected readonly fechaNacimiento = signal('');
   protected readonly confirmPassword = signal('');
 
+  protected readonly forgotUrl = `${environment.apiUrl}/auth/password/forgot`;
+  protected readonly maxDate = new Date().toISOString().split('T')[0];
+  protected readonly claveMax = REGLAS.claveMax;
+
+  /** Checklist en vivo de la política de contraseña del back. */
+  protected readonly requisitos = computed(() =>
+    requisitosClave(this.password(), this.nombre(), this.email()),
+  );
+
   onLoginSubmit(): void {
     if (!this.email().trim() || !this.password()) {
       this.error.set('Ingresa tu correo y contraseña.');
@@ -43,9 +54,9 @@ export class Auth {
     this.error.set('');
     this.auth.login(this.email().trim(), this.password()).subscribe({
       next: () => this.router.navigate(['/home']),
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.loading.set(false);
-        this.error.set('Correo o contraseña incorrectos.');
+        this.error.set(apiMessage(err, 'Correo o contraseña incorrectos.'));
       },
     });
   }
@@ -69,8 +80,19 @@ export class Auth {
       this.error.set('Ingresa tu primer y segundo apellido.');
       return;
     }
-    if (this.password() !== this.confirmPassword()) {
-      this.error.set('Las contraseñas no coinciden.');
+    const invalido = validarRegistro({
+      nombre: this.nombre(),
+      primerApellido: apellidos[0],
+      segundoApellido: apellidos.slice(1).join(' '),
+      email: this.email(),
+      cedula: this.cedula(),
+      celular: this.celular(),
+      fechaNacimiento: this.fechaNacimiento(),
+      password: this.password(),
+      confirmPassword: this.confirmPassword(),
+    });
+    if (invalido) {
+      this.error.set(invalido);
       return;
     }
 
@@ -93,7 +115,7 @@ export class Auth {
         next: () => this.router.navigate(['/home']),
         error: (err: HttpErrorResponse) => {
           this.loading.set(false);
-          this.error.set(err.error?.message ?? 'Error registrando usuario.');
+          this.error.set(apiMessage(err, 'Error registrando usuario.'));
         },
       });
   }
